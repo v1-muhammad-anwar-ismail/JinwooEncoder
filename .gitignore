@@ -1,0 +1,53 @@
+# Rust build & debug artifacts
+/target/
+**/*.rs.bk
+*.pdb
+assets/jinwoo.res
+
+# Compiled executables & FFmpeg binaries (distribute via GitHub Releases, never commit into Git)
+*.exe
+*.dll
+*.so
+*.dylib
+*.AppImage
+/jinwoo-encoder
+/ffmpeg
+/ffprobe
+
+# Sensitive configs, environment secrets, keys, and logs
+.env
+.env.*
+!.env.example
+config.json
+*.config.json
+secrets.json
+*credentials*.json
+*.pem
+*.key
+*.pfx
+*.p12
+*.log
+
+# Output & media files (anime videos / subtitles / temporary encode files)
+/Output/
+/temp_test/
+/Screenshots_Encode_Mkv_Style/
+/Screenshots_Encode_Mp4_Style/
+*.mp4
+*.mkv
+*.m4v
+*.mov
+*.avi
+*.webm
+*.ts
+*.ass
+*.srt
+*.part.*
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
