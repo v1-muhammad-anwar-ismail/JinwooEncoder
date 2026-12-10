@@ -6,6 +6,11 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag release (contoh: v1.0.0)'
+        required: true
+        default: 'v1.0.0'
 
 permissions:
   contents: write
@@ -85,7 +90,7 @@ jobs:
   publish_release:
     name: Publish GitHub Release
     needs: build_and_test
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
@@ -98,13 +103,15 @@ jobs:
       - name: Publish Release to GitHub
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG_NAME: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.tag }}
         run: |
           ls -lh artifacts
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             gh release upload "$TAG_NAME" artifacts/* --clobber
           else
             gh release create "$TAG_NAME" artifacts/* \
+              --target "${{ github.sha }}" \
               --title "JinwooEncoder $TAG_NAME (Windows & Linux)" \
               --notes "Build rilis otomatis untuk Windows 10/11 (x86_64) dan Linux (x86_64). Pastikan FFmpeg dan FFprobe tersedia (di Windows taruh ffmpeg.exe & ffprobe.exe di folder yang sama; di Linux jalankan: sudo apt install ffmpeg / sudo dnf install ffmpeg / sudo pacman -S ffmpeg)."
           fi
